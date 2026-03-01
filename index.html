@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Voice Agent ROI Calculator | Is It Worth It?</title>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --card: #13131a;
+      --border: #1e1e2e;
+      --accent: #7c3aed;
+      --accent2: #06b6d4;
+      --green: #10b981;
+      --red: #ef4444;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 60px;
+    }
+    header { text-align: center; margin-bottom: 40px; }
+    header .badge {
+      display: inline-block;
+      background: rgba(124,58,237,0.15);
+      border: 1px solid rgba(124,58,237,0.4);
+      color: #a78bfa;
+      font-size: 12px; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 4px 12px; border-radius: 20px; margin-bottom: 16px;
+    }
+    header h1 { font-size: clamp(24px, 5vw, 40px); font-weight: 800; line-height: 1.2; margin-bottom: 12px; }
+    header h1 span { color: var(--accent); }
+    header p { color: var(--muted); font-size: 16px; max-width: 480px; margin: 0 auto; }
+    .container { max-width: 720px; margin: 0 auto; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 20px; }
+    .card h2 { font-size: 14px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 20px; }
+    .field { margin-bottom: 20px; }
+    .field label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--text); }
+    .field .hint { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .field select, .field input[type="range"] { width: 100%; }
+    select { background: #1a1a2e; border: 1px solid var(--border); color: var(--text); padding: 10px 14px; border-radius: 8px; font-size: 15px; cursor: pointer; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%2364748b' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 16px; }
+    input[type="range"] { -webkit-appearance: none; height: 6px; background: var(--border); border-radius: 3px; outline: none; cursor: pointer; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); cursor: pointer; box-shadow: 0 0 8px rgba(124,58,237,0.5); }
+    .range-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .range-value { display: inline-block; background: rgba(124,58,237,0.15); color: #a78bfa; font-weight: 700; font-size: 13px; padding: 2px 10px; border-radius: 12px; margin-left: 8px; }
+    .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+    @media (max-width: 480px) { .results-grid { grid-template-columns: 1fr; } }
+    .metric { background: #0f0f1a; border: 1px solid var(--border); border-radius: 10px; padding: 18px; text-align: center; }
+    .metric .label { font-size: 12px; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .metric .value { font-size: 28px; font-weight: 800; line-height: 1; }
+    .metric .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .metric.green .value { color: var(--green); }
+    .metric.red .value { color: var(--red); }
+    .metric.blue .value { color: var(--accent2); }
+    .metric.purple .value { color: #a78bfa; }
+    .verdict { border-radius: var(--radius); padding: 20px 24px; margin-bottom: 20px; border: 1px solid; display: flex; align-items: flex-start; gap: 14px; }
+    .verdict.positive { background: rgba(16,185,129,0.08); border-color: rgba(16,185,129,0.3); }
+    .verdict.negative { background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.3); }
+    .verdict .icon { font-size: 28px; flex-shrink: 0; }
+    .verdict .title { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+    .verdict.positive .title { color: var(--green); }
+    .verdict.negative .title { color: var(--red); }
+    .verdict .body { font-size: 14px; color: var(--muted); line-height: 1.6; }
+    .breakdown { font-size: 14px; line-height: 2; }
+    .breakdown .row { display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding: 8px 0; }
+    .breakdown .row:last-child { border-bottom: none; }
+    .breakdown .row .k { color: var(--muted); }
+    .breakdown .row .v { font-weight: 600; }
+    .breakdown .row .v.pos { color: var(--green); }
+    .breakdown .row .v.neg { color: var(--red); }
+    .cta { background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(6,182,212,0.1)); border: 1px solid rgba(124,58,237,0.3); border-radius: var(--radius); padding: 28px; text-align: center; }
+    .cta h3 { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+    .cta p { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+    .cta-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn { display: inline-block; padding: 12px 24px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none; border: none; }
+    .btn-primary { background: var(--accent); color: white; }
+    .btn-secondary { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn:hover { opacity: 0.9; transform: translateY(-1px); transition: all 0.15s; }
+    .demo-list { list-style: none; }
+    .demo-list li { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .demo-list li:last-child { border-bottom: none; }
+    .demo-list .name { font-weight: 600; }
+    .demo-list .number { color: var(--accent2); font-weight: 600; letter-spacing: 0.05em; }
+    .demo-list .tag { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: rgba(16,185,129,0.1); color: var(--green); border: 1px solid rgba(16,185,129,0.2); }
+    footer { text-align: center; margin-top: 40px; color: var(--muted); font-size: 12px; }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="badge">ROI Calculator</div>
+    <h1>Is an <span>AI Phone Agent</span> Worth It for Your Business?</h1>
+    <p>Find out in 30 seconds. Plug in your numbers, get your real ROI.</p>
+  </header>
+  <div class="card">
+    <h2>Your Business</h2>
+    <div class="field">
+      <label>Business Type</label>
+      <select id="bizType" onchange="calc()">
+        <option value="dental">Dental Practice</option>
+        <option value="restaurant" selected>Restaurant</option>
+        <option value="trades">Trades / Electrician / HVAC</option>
+        <option value="retail">Retail / Boutique</option>
+        <option value="medical">Medical / Clinic</option>
+        <option value="other">Other Service Business</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Missed Calls per Week <span class="range-value" id="missedCallsVal">15</span></label>
+      <div class="hint">How many calls go unanswered when you're busy?</div>
+      <input type="range" id="missedCalls" min="2" max="80" value="15" step="1" oninput="sync('missedCalls','missedCallsVal',v=>v);calc()" />
+      <div class="range-labels"><span>2 calls</span><span>80 calls</span></div>
+    </div>
+    <div class="field">
+      <label>Average Job / Ticket Value <span class="range-value" id="ticketVal">$250</span></label>
+      <div class="hint">What's the average value of a new customer booking?</div>
+      <input type="range" id="ticket" min="50" max="2000" value="250" step="25" oninput="sync('ticket','ticketVal',v=>'$'+v);calc()" />
+      <div class="range-labels"><span>$50</span><span>$2,000</span></div>
+    </div>
+    <div class="field">
+      <label>Conversion Rate from Answered Call <span class="range-value" id="convRateVal">35%</span></label>
+      <div class="hint">Of calls that actually get answered, what % turn into a booking?</div>
+      <input type="range" id="convRate" min="5" max="80" value="35" step="5" oninput="sync('convRate','convRateVal',v=>v+'%');calc()" />
+      <div class="range-labels"><span>5%</span><span>80%</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Your Numbers</h2>
+    <div class="results-grid">
+      <div class="metric red"><div class="label">Lost Revenue / Month</div><div class="value" id="lostRevenue">—</div><div class="sub">from missed calls</div></div>
+      <div class="metric green"><div class="label">Recovered / Month</div><div class="value" id="recoveredRevenue">—</div><div class="sub">AI captures these</div></div>
+      <div class="metric blue"><div class="label">Monthly ROI</div><div class="value" id="roi">—</div><div class="sub">net of $500/mo agent cost</div></div>
+      <div class="metric purple"><div class="label">Payback Period</div><div class="value" id="payback">—</div><div class="sub">days to break even</div></div>
+    </div>
+    <div class="verdict positive" id="verdictBox">
+      <div class="icon" id="verdictIcon">✅</div>
+      <div><div class="title" id="verdictTitle">Strong ROI</div><div class="body" id="verdictBody">Loading...</div></div>
+    </div>
+    <div class="breakdown">
+      <div class="row"><span class="k">Missed calls / month</span><span class="v" id="bMissed">—</span></div>
+      <div class="row"><span class="k">Estimated recoverable bookings</span><span class="v" id="bBooked">—</span></div>
+      <div class="row"><span class="k">Revenue recovered</span><span class="v pos" id="bRecovered">—</span></div>
+      <div class="row"><span class="k">Agent cost / month</span><span class="v neg">-$500</span></div>
+      <div class="row"><span class="k">Net monthly gain</span><span class="v" id="bNet">—</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Hear It Live — Call a Demo Agent Now</h2>
+    <ul class="demo-list">
+      <li><div><div class="name">🦷 Sunshine Dental (Demo)</div><div style="color:var(--muted);font-size:12px;margin-top:2px">AI receptionist for a dental practice</div></div><div style="text-align:right"><div class="number">(505) 387-7787</div><div class="tag">LIVE</div></div></li>
+      <li><div><div class="name">🍕 Rio Grande Pizza (Demo)</div><div style="color:var(--muted);font-size:12px;margin-top:2px">AI phone agent for a restaurant</div></div><div style="text-align:right"><div class="number">(505) 596-9779</div><div class="tag">LIVE</div></div></li>
+      <li><div><div class="name">⚡ Trujillo Electrical (Demo)</div><div style="color:var(--muted);font-size:12px;margin-top:2px">AI answering for trades &amp; electricians</div></div><div style="text-align:right"><div class="number">(505) 705-6951</div><div class="tag">LIVE</div></div></li>
+    </ul>
+  </div>
+  <div class="cta">
+    <h3>Ready to stop missing calls?</h3>
+    <p>Custom AI phone agent for your Taos or ABQ business. Set up in 48 hours. No contracts.</p>
+    <div class="cta-row">
+      <a href="mailto:gonilove1111@gmail.com?subject=AI Phone Agent Demo Request&body=Hi Will, I just used your ROI calculator and I'm interested in a demo for my business." class="btn btn-primary">Get a Free Demo</a>
+      <a href="tel:+15058060099" class="btn btn-secondary">Call (505) 806-0099</a>
+    </div>
+    <div style="margin-top:14px;font-size:12px;color:var(--muted)">Built by Will Jackson · Taos, NM · AI Voice Agents for local businesses</div>
+  </div>
+  <footer>
+    <p>Calculator assumes AI captures 70% of missed calls. Actual results vary by business and call volume.</p>
+    <p style="margin-top:8px">Made in Taos · <a href="https://twitter.com/rudemeanguy">@rudemeanguy</a> on X</p>
+  </footer>
+</div>
+<script>
+  function sync(sliderId, labelId, fmt) {
+    const v = document.getElementById(sliderId).value;
+    document.getElementById(labelId).textContent = fmt(v);
+  }
+  function fmt$(n) {
+    if (n >= 1000) return '$' + (n/1000).toFixed(1) + 'k';
+    return '$' + Math.round(n).toLocaleString();
+  }
+  function calc() {
+    const missedPerWeek = parseInt(document.getElementById('missedCalls').value);
+    const ticket = parseFloat(document.getElementById('ticket').value);
+    const convRate = parseFloat(document.getElementById('convRate').value) / 100;
+    const AGENT_COST = 500;
+    const CAPTURE_RATE = 0.70;
+    const missedPerMonth = missedPerWeek * 4.33;
+    const lostRev = missedPerMonth * ticket * convRate;
+    const recoveredRev = lostRev * CAPTURE_RATE;
+    const netGain = recoveredRev - AGENT_COST;
+    const roi = ((recoveredRev - AGENT_COST) / AGENT_COST * 100);
+    const paybackDays = AGENT_COST / (recoveredRev / 30);
+    document.getElementById('lostRevenue').textContent = fmt$(lostRev);
+    document.getElementById('recoveredRevenue').textContent = fmt$(recoveredRev);
+    document.getElementById('roi').textContent = (roi >= 0 ? '+' : '') + Math.round(roi) + '%';
+    document.getElementById('payback').textContent = paybackDays < 30 ? Math.round(paybackDays) + 'd' : '>30d';
+    document.getElementById('bMissed').textContent = Math.round(missedPerMonth);
+    document.getElementById('bBooked').textContent = Math.round(missedPerMonth * CAPTURE_RATE * convRate);
+    document.getElementById('bRecovered').textContent = fmt$(recoveredRev);
+    const netEl = document.getElementById('bNet');
+    netEl.textContent = (netGain >= 0 ? '+' : '') + fmt$(Math.abs(netGain));
+    netEl.className = 'v ' + (netGain >= 0 ? 'pos' : 'neg');
+    const vBox = document.getElementById('verdictBox');
+    const vTitle = document.getElementById('verdictTitle');
+    const vBody = document.getElementById('verdictBody');
+    const vIcon = document.getElementById('verdictIcon');
+    if (netGain >= 1000) {
+      vBox.className = 'verdict positive'; vIcon.textContent = '🚀'; vTitle.textContent = 'Exceptional ROI';
+      vBody.textContent = `You're leaving ${fmt$(lostRev)} on the table every month. An AI agent at $500/mo would net you ${fmt$(netGain)} — a ${Math.round(roi)}% return. This is a no-brainer.`;
+    } else if (netGain >= 200) {
+      vBox.className = 'verdict positive'; vIcon.textContent = '✅'; vTitle.textContent = 'Strong ROI';
+      vBody.textContent = `At $500/mo, your AI agent would recover ${fmt$(recoveredRev)} in missed business — netting ${fmt$(netGain)}/mo. Breaks even in ${Math.round(paybackDays)} days.`;
+    } else if (netGain >= 0) {
+      vBox.className = 'verdict positive'; vIcon.textContent = '👍'; vTitle.textContent = 'Positive ROI';
+      vBody.textContent = `Marginal but positive. You'd net ${fmt$(netGain)}/mo after agent cost. The real win is consistency — never miss a call again, even nights and weekends.`;
+    } else {
+      vBox.className = 'verdict negative'; vIcon.textContent = '⚠️'; vTitle.textContent = 'Low Call Volume — Still Worth It';
+      vBody.textContent = `The direct ROI is tight at these numbers, but missed calls aren't the only cost. Factor in after-hours coverage, staff time saved on phone duty, and 24/7 booking availability. Many owners find it worth it anyway.`;
+    }
+  }
+  document.getElementById('bizType').addEventListener('change', function() {
+    const presets = { dental:{missed:20,ticket:800,conv:50}, restaurant:{missed:15,ticket:60,conv:60}, trades:{missed:10,ticket:400,conv:40}, retail:{missed:8,ticket:120,conv:30}, medical:{missed:25,ticket:300,conv:55}, other:{missed:12,ticket:200,conv:35} };
+    const p = presets[this.value];
+    document.getElementById('missedCalls').value = p.missed; document.getElementById('ticket').value = p.ticket; document.getElementById('convRate').value = p.conv;
+    document.getElementById('missedCallsVal').textContent = p.missed; document.getElementById('ticketVal').textContent = '$'+p.ticket; document.getElementById('convRateVal').textContent = p.conv+'%';
+    calc();
+  });
+  calc();
+</script>
+</body>
+</html>
